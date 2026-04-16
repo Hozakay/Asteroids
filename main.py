@@ -4,6 +4,7 @@ import pygame
 
 from logger import log_state, log_event
 from player import Player
+from shot import Shot
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 
@@ -25,6 +26,9 @@ def main():
 
     AsteroidField.containers = updatable
     asteroid_field = AsteroidField()
+
+    shots = pygame.sprite.Group()
+    Shot.containers = (shots, updatable, drawable)
     
     dt = 0
 
@@ -46,6 +50,11 @@ def main():
                 print("Game over!")
                 sys.exit()
                 return
+            for shot in shots:
+                if shot.collides_with(asteroid):
+                    log_event("asteroid_shot")
+                    asteroid.split()
+                    shot.kill()
         pygame.display.flip()
 
         dt = clock.tick(60) / 1000  # Limit to 60 FPS and convert to seconds
